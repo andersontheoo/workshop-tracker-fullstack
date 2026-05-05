@@ -34,14 +34,24 @@ namespace WorkshopApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("WorkshopId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("WorkshopId");
-
                     b.ToTable("Colaboradores");
+                });
+
+            modelBuilder.Entity("WorkshopApi.Models.ColaboradorWorkshop", b =>
+                {
+                    b.Property<int>("WorkshopId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ColaboradorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("WorkshopId", "ColaboradorId");
+
+                    b.HasIndex("ColaboradorId");
+
+                    b.ToTable("ColaboradorWorkshops");
                 });
 
             modelBuilder.Entity("WorkshopApi.Models.Workshop", b =>
@@ -68,16 +78,33 @@ namespace WorkshopApi.Migrations
                     b.ToTable("Workshops");
                 });
 
+            modelBuilder.Entity("WorkshopApi.Models.ColaboradorWorkshop", b =>
+                {
+                    b.HasOne("WorkshopApi.Models.Colaborador", "Colaborador")
+                        .WithMany("ColaboradorWorkshops")
+                        .HasForeignKey("ColaboradorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WorkshopApi.Models.Workshop", "Workshop")
+                        .WithMany("ColaboradorWorkshops")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Colaborador");
+
+                    b.Navigation("Workshop");
+                });
+
             modelBuilder.Entity("WorkshopApi.Models.Colaborador", b =>
                 {
-                    b.HasOne("WorkshopApi.Models.Workshop", null)
-                        .WithMany("Colaboradores")
-                        .HasForeignKey("WorkshopId");
+                    b.Navigation("ColaboradorWorkshops");
                 });
 
             modelBuilder.Entity("WorkshopApi.Models.Workshop", b =>
                 {
-                    b.Navigation("Colaboradores");
+                    b.Navigation("ColaboradorWorkshops");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using WorkshopApi.Models; // Ajuste para o seu namespace
-using WorkshopApi.Data;   // Ajuste para onde está seu AppDbContext
+using WorkshopApi.Models;
+using WorkshopApi.Data;
+using WorkshopApi.DTOs;
 
 namespace WorkshopApi.Controllers
 {
@@ -16,14 +17,14 @@ namespace WorkshopApi.Controllers
             _context = context;
         }
 
-        // GET: api/colaboradores
+        // GET: api/Colaboradores
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Colaborador>>> GetColaboradores()
         {
             return await _context.Colaboradores.ToListAsync();
         }
 
-        // GET: api/colaboradores/5
+        // GET: api/Colaboradores/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<Colaborador>> GetColaborador(int id)
         {
@@ -35,7 +36,7 @@ namespace WorkshopApi.Controllers
             return colaborador;
         }
 
-        // POST: api/colaboradores
+        // POST: api/Colaboradores
         [HttpPost]
         public async Task<ActionResult<Colaborador>> CreateColaborador(Colaborador colaborador)
         {
@@ -45,7 +46,7 @@ namespace WorkshopApi.Controllers
             return CreatedAtAction(nameof(GetColaborador), new { id = colaborador.Id }, colaborador);
         }
 
-        // PUT: api/colaboradores/5
+        // PUT: api/Colaboradores/{id}
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateColaborador(int id, Colaborador colaborador)
         {
@@ -58,11 +59,12 @@ namespace WorkshopApi.Controllers
             return NoContent();
         }
 
-        // DELETE: api/colaboradores/5
+        // DELETE: api/Colaboradores/{id}
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteColaborador(int id)
         {
             var colaborador = await _context.Colaboradores.FindAsync(id);
+
             if (colaborador == null)
                 return NotFound();
 
@@ -70,6 +72,29 @@ namespace WorkshopApi.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        // GET: api/Colaboradores/{id}/workshops
+        [HttpGet("{id}/workshops")]
+        public async Task<IActionResult> GetWorkshops(int id)
+        {
+            var colaborador = await _context.Colaboradores
+                .Include(c => c.ColaboradorWorkshops)
+                .ThenInclude(cw => cw.Workshop)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (colaborador == null)
+                return NotFound();
+
+            var workshops = colaborador.ColaboradorWorkshops
+                .Select(cw => new WorkshopDto
+                {
+                    Id = cw.Workshop.Id,
+                    Nome = cw.Workshop.Nome
+                })
+                .ToList();
+
+            return Ok(workshops);
         }
     }
 }

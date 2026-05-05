@@ -2,71 +2,103 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WorkshopApi.Data;
 using WorkshopApi.Models;
+using WorkshopApi.DTOs;
 
-[ApiController]
-[Route("api/[controller]")]
-public class WorkshopsController : ControllerBase
+namespace WorkshopApi.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public WorkshopsController(AppDbContext context)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class WorkshopsController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly AppDbContext _context;
 
-    // GET: api/workshops
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Workshop>>> GetWorkshops()
-    {
-        return await _context.Workshops.ToListAsync();
-    }
+        public WorkshopsController(AppDbContext context)
+        {
+            _context = context;
+        }
 
-    // POST: api/workshops
-    [HttpPost]
-    public async Task<ActionResult<Workshop>> CreateWorkshop(Workshop workshop)
-    {
-        _context.Workshops.Add(workshop);
-        await _context.SaveChangesAsync();
+        // GET: api/workshops
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Workshop>>> GetWorkshops()
+        {
+            return await _context.Workshops.ToListAsync();
+        }
 
-        return CreatedAtAction(nameof(GetWorkshops), new { id = workshop.Id }, workshop);
-    }
+        // GET: api/workshops/{id}
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Workshop>> GetWorkshop(int id)
+        {
+            // Usamos Include e ThenInclude para trazer os colaboradores vinculados
+            var workshop = await _context.Workshops
+                .Include(w => w.ColaboradorWorkshops)
+                    .ThenInclude(cw => cw.Colaborador)
+                .FirstOrDefaultAsync(w => w.Id == id);
 
-    // PUT: api/workshops/5
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateWorkshop(int id, Workshop workshop)
-    {
-        if (id != workshop.Id)
-            return BadRequest();
+            if (workshop == null)
+                return NotFound();
 
-        _context.Entry(workshop).State = EntityState.Modified;
-        await _context.SaveChangesAsync();
+            return workshop;
+        }
 
-        return NoContent();
-    }
+        // POST: api/workshops
+        [HttpPost]
+        public async Task<ActionResult<Workshop>> CreateWorkshop(Workshop workshop)
+        {
+            _context.Workshops.Add(workshop);
+            await _context.SaveChangesAsync();
 
-    // DELETE: api/workshops/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteWorkshop(int id)
-    {
-        var workshop = await _context.Workshops.FindAsync(id);
+            return CreatedAtAction(nameof(GetWorkshop), new { id = workshop.Id }, workshop);
+        }
 
-        if (workshop == null)
-            return NotFound();
+        // PUT: api/workshops/{id}
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateWorkshop(int id, Workshop workshop)
+        {
+            if (id != workshop.Id)
+                return BadRequest();
 
-        _context.Workshops.Remove(workshop);
-        await _context.SaveChangesAsync();
+            _context.Entry(workshop).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
 
-        return NoContent();
-    }
+            return NoContent();
+        }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Workshop>> GetWorkshop(int id)
-    {
-    var workshop = await _context.Workshops.FindAsync(id);
+        // DELETE: api/workshops/{id}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteWorkshop(int id)
+        {
+            var workshop = await _context.Workshops.FindAsync(id);
 
-    if (workshop == null)
-        return NotFound();
+            if (workshop == null)
+                return NotFound();
 
-    return workshop;
+            _context.Workshops.Remove(workshop);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        // GET: api/workshops/{id}/colaboradores
+        [HttpGet("{id}/colaboradores")]
+        public async Task<IActionResult> GetColaboradores(int id)
+        {
+            var workshop = await _context.Workshops
+                .Include(w => w.ColaboradorWorkshops)
+                .ThenInclude(cw => cw.Colaborador)
+                .FirstOrDefaultAsync(w => w.Id == id);
+
+            if (workshop == null)
+                return NotFound();
+
+            var colaboradores = workshop.ColaboradorWorkshops
+                .Select(cw => new ColaboradorDto
+                {
+                    Id = cw.Colaborador.Id,
+                    Nome = cw.Colaborador.Nome
+                })
+                .ToList();
+
+            return Ok(colaboradores);
+        }
     }
 }

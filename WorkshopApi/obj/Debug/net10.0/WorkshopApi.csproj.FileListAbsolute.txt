@@ -144,6 +144,7 @@ C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\
 C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\WorkshopApi.csproj.CoreCompileInputs.cache
 C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\WorkshopApi.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\WorkshopApi.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\WorkshopApi.sourcelink.json
 C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\rjimswa.dswa.cache.json
 C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 C:\Users\ander\Documents\Projeto meu\workshop-tracker-fullstack\WorkshopApi\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json

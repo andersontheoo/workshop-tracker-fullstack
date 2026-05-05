@@ -1,0 +1,18 @@
+<div *ngIf="workshop$ | async as workshop; else carregando">
+  <h2>{{ workshop.nome }}</h2>
+  <p><strong>Data:</strong> {{ workshop.dataRealizacao | date:'dd/MM/yyyy' }}</p>
+
+  <h3>Colaboradores Inscritos</h3>
+  <ul>
+    <!-- Percorremos a tabela de ligação que o C# enviou -->
+    <li *ngFor="let item of workshop.colaboradorWorkshops">
+      {{ item.colaborador?.nome }}
+    </li>
+  </ul>
+
+  <button routerLink="/workshops">Voltar</button>
+</div>
+
+<ng-template #carregando>
+  <p>Carregando detalhes do workshop...</p>
+</ng-template>

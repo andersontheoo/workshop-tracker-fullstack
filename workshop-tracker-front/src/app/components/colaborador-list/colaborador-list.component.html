@@ -1,0 +1,27 @@
+<h2>Lista de Colaboradores</h2>
+
+<!-- O pipe async 'escuta' o backend e atualiza a tela sozinho no F5 -->
+<div *ngIf="colaboradores$ | async as lista; else loadingOrError">
+  <table *ngIf="lista.length > 0; else noData">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of lista">
+        <td>{{ c.id }}</td>
+        <td>{{ c.nome }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #noData>
+  <p>Nenhum colaborador encontrado.</p>
+</ng-template>
+
+<ng-template #loadingOrError>
+  <p>Buscando dados no servidor (Recife/PE)...</p>
+</ng-template>
