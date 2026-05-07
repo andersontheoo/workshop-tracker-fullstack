@@ -1,60 +1,72 @@
-<div *ngIf="workshop$ | async as workshop; else carregando">
+<div *ngIf="workshop as w">
 
-  <h2>{{ workshop.nome }}</h2>
+  <h2>{{ w.nome }}</h2>
 
   <p>
     <strong>Data:</strong>
-    {{ workshop.dataRealizacao | date:'dd/MM/yyyy HH:mm' }}
+    {{ w.dataRealizacao | date:'dd/MM/yyyy' }}
   </p>
 
   <p>
     <strong>Descrição:</strong>
-    {{ workshop.descricao }}
+    {{ w.descricao }}
   </p>
 
   <hr>
 
-  <h3>Adicionar Colaborador</h3>
+  <h3>Inscrever colaborador</h3>
 
-  <select [(ngModel)]="colaboradorSelecionado">
+  <div style="margin-bottom: 20px;">
 
-    <option [value]="0">
-      Selecione um colaborador
-    </option>
+    <select [(ngModel)]="colaboradorSelecionado">
 
-    <option
-      *ngFor="let c of colaboradores"
-      [value]="c.id"
-    >
-      {{ c.nome }}
-    </option>
+      <option [value]="0">
+        Selecione um colaborador
+      </option>
 
-  </select>
+      <option
+        *ngFor="let colaborador of colaboradores"
+        [value]="colaborador.id">
 
-  <button (click)="adicionarColaborador()">
-    Adicionar
-  </button>
+        {{ colaborador.nome }}
+
+      </option>
+
+    </select>
+
+    <button
+      (click)="adicionarColaborador()"
+      style="margin-left: 10px;">
+
+      Inscrever
+
+    </button>
+
+  </div>
 
   <hr>
 
-  <h3>Colaboradores Inscritos</h3>
+  <h3>Colaboradores inscritos</h3>
 
   <ul>
 
-    <li *ngFor="let item of workshop.colaboradorWorkshops">
+    <li *ngFor="let item of w.colaboradorWorkshops">
 
-      {{ item.colaborador?.nome }}
+      {{ item?.colaborador?.nome }}
 
       <button
         (click)="removerColaborador(item.colaboradorId)"
-        style="margin-left: 10px;"
-      >
+        style="margin-left: 10px; color: rgb(252, 252, 252);">
+
         Remover
+
       </button>
 
     </li>
 
   </ul>
+
+  <br>
 
   <button routerLink="/workshops">
     Voltar
@@ -62,6 +74,6 @@
 
 </div>
 
-<ng-template #carregando>
-  <p>Carregando detalhes do workshop...</p>
-</ng-template>
+<div *ngIf="!workshop">
+  Carregando...
+</div>
