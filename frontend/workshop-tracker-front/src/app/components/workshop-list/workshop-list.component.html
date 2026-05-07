@@ -1,34 +1,92 @@
 <h2>Workshops FAST Soluções</h2>
 
-<!-- O pipe async resolve o problema do F5: ele 'escuta' o backend e atualiza a tela automaticamente -->
-<div *ngIf="workshops$ | async as lista; else carregando">
+<!-- FORMULÁRIO -->
+<div style="margin-bottom: 20px;">
 
-  <table *ngIf="lista.length > 0" border="1" style="width: 100%; border-collapse: collapse;">
-    <thead>
-      <tr style="background-color: #f2f2f2;">
-        <th>Nome do Workshop</th>
-        <th>Data</th>
-        <th>Ações</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let w of lista">
-        <td>{{ w.nome }}</td>
-        <td>{{ w.dataRealizacao | date:'dd/MM/yyyy' }}</td>
-        <td>
-          <a [routerLink]="['/workshops', w.id]">Ver Detalhes</a>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <input
+    type="text"
+    [(ngModel)]="novoWorkshop.nome"
+    placeholder="Nome do Workshop"
+  />
 
-  <!-- Se a lista chegar, mas estiver vazia no banco -->
-  <div *ngIf="lista.length === 0">
-    <p>Nenhum workshop encontrado no banco de dados.</p>
-  </div>
+  <input
+    type="date"
+    [(ngModel)]="novoWorkshop.dataRealizacao"
+  />
+
+  <input
+    type="text"
+    [(ngModel)]="novoWorkshop.descricao"
+    placeholder="Descrição"
+  />
+
+  <button (click)="salvarWorkshop()">
+
+    {{ editando ? 'Atualizar' : 'Adicionar' }}
+
+  </button>
+
+  <button *ngIf="editando" (click)="cancelarEdicao()">
+    Cancelar
+  </button>
+
 </div>
 
-<!-- Template que aparece enquanto o backend não responde (evita tela vazia no F5) -->
-<ng-template #carregando>
-  <p>Buscando workshops no servidor... Por favor, aguarde.</p>
-</ng-template>
+<!-- TABELA -->
+<table
+  *ngIf="workshops.length > 0"
+  border="1"
+  style="width: 100%; border-collapse: collapse;"
+>
+
+  <thead>
+
+    <tr style="background-color: #f2f2f2;">
+      <th>Nome</th>
+      <th>Data</th>
+      <th>Descrição</th>
+      <th>Ações</th>
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr *ngFor="let w of workshops">
+
+      <td>{{ w.nome }}</td>
+
+      <td>{{ w.dataRealizacao | date:'dd/MM/yyyy' }}</td>
+
+      <td>{{ w.descricao }}</td>
+
+      <td>
+
+        <a [routerLink]="['/workshops', w.id]">
+          Ver Detalhes
+        </a>
+
+        |
+
+        <button (click)="editarWorkshop(w)">
+          Editar
+        </button>
+
+        |
+
+        <button (click)="excluirWorkshop(w.id)">
+          Excluir
+        </button>
+
+      </td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+<!-- SEM DADOS -->
+<div *ngIf="workshops.length === 0">
+  <p>Nenhum workshop encontrado.</p>
+</div>

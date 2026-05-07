@@ -42,3 +42,24 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# .NET
+bin/
+obj/
+
+# Node
+node_modules/
+
+# Angular
+.angular/
+dist/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# User files
+*.user
+*.suo

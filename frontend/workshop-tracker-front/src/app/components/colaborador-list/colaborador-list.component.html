@@ -1,27 +1,64 @@
 <h2>Lista de Colaboradores</h2>
 
-<!-- O pipe async 'escuta' o backend e atualiza a tela sozinho no F5 -->
-<div *ngIf="colaboradores$ | async as lista; else loadingOrError">
-  <table *ngIf="lista.length > 0; else noData">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nome</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let c of lista">
-        <td>{{ c.id }}</td>
-        <td>{{ c.nome }}</td>
-      </tr>
-    </tbody>
-  </table>
+<!-- FORMULÁRIO -->
+<div style="margin-bottom: 20px;">
+
+  <input
+    type="text"
+    [(ngModel)]="novoColaborador.nome"
+    placeholder="Digite o nome do colaborador"
+  />
+
+  <button (click)="salvarColaborador()">
+
+    {{ editando ? 'Atualizar' : 'Adicionar' }}
+
+  </button>
+
+  <button *ngIf="editando" (click)="cancelarEdicao()">
+    Cancelar
+  </button>
+
 </div>
 
-<ng-template #noData>
-  <p>Nenhum colaborador encontrado.</p>
-</ng-template>
+<!-- TABELA -->
+<table *ngIf="colaboradores.length > 0">
 
-<ng-template #loadingOrError>
-  <p>Buscando dados no servidor (Recife/PE)...</p>
-</ng-template>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+
+  <tbody>
+
+    <tr *ngFor="let c of colaboradores">
+
+      <td>{{ c.id }}</td>
+
+      <td>{{ c.nome }}</td>
+
+      <td>
+
+        <button (click)="editarColaborador(c)">
+          Editar
+        </button>
+
+        <button (click)="excluirColaborador(c.id)">
+          Excluir
+        </button>
+
+      </td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+<!-- SEM DADOS -->
+<div *ngIf="colaboradores.length === 0">
+  <p>Nenhum colaborador encontrado.</p>
+</div>

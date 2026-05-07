@@ -1,9 +1,15 @@
-import { Colaborador } from './colaborador'; // Importa a interface que você já criou
+import { Colaborador } from './colaborador';
+
+export interface ColaboradorWorkshop {
+  colaboradorId: number;
+  workshopId: number;
+  colaborador: Colaborador;
+}
 
 export interface Workshop {
   id: number;
   nome: string;
-  dataRealizacao: Date;
+  dataRealizacao: string;
   descricao: string;
-  colaboradores: Colaborador[]; // Aqui você diz que é um array/lista de colaboradores
+  colaboradorWorkshops: ColaboradorWorkshop[];
 }

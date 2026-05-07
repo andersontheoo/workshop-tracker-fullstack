@@ -2,23 +2,106 @@ import { Component, OnInit } from '@angular/core';
 import { WorkshopService } from '../../services/workshop.service';
 import { Colaborador } from '../../models/colaborador';
 import { CommonModule } from '@angular/common';
-import { Observable } from 'rxjs'; // Importe o Observable
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-colaborador-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './colaborador-list.component.html',
   styleUrl: './colaborador-list.component.css'
 })
 export class ColaboradorListComponent implements OnInit {
-  // Mudamos para um Observable (convenção usa $ no final)
-  colaboradores$!: Observable<Colaborador[]>;
+
+  colaboradores: Colaborador[] = [];
+
+  novoColaborador: Colaborador = {
+    id: 0,
+    nome: ''
+  };
+
+  editando = false;
 
   constructor(private workshopService: WorkshopService) {}
 
   ngOnInit(): void {
-    // Apenas atribuímos o fluxo de dados, o HTML cuidará do resto
-    this.colaboradores$ = this.workshopService.getColaboradores();
+    this.carregarColaboradores();
+  }
+
+  carregarColaboradores(): void {
+    this.workshopService.getColaboradores().subscribe({
+      next: (dados) => {
+        this.colaboradores = dados;
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar colaboradores', erro);
+      }
+    });
+  }
+
+  salvarColaborador(): void {
+
+    if (this.editando) {
+
+      this.workshopService
+        .updateColaborador(this.novoColaborador.id, this.novoColaborador)
+        .subscribe(() => {
+
+          this.carregarColaboradores();
+
+          this.novoColaborador = {
+            id: 0,
+            nome: ''
+          };
+
+          this.editando = false;
+        });
+
+    } else {
+
+      this.workshopService
+        .createColaborador(this.novoColaborador)
+        .subscribe(() => {
+
+          this.carregarColaboradores();
+
+          this.novoColaborador = {
+            id: 0,
+            nome: ''
+          };
+        });
+    }
+  }
+
+  editarColaborador(colaborador: Colaborador): void {
+
+    this.novoColaborador = {
+      ...colaborador
+    };
+
+    this.editando = true;
+  }
+
+  excluirColaborador(id: number): void {
+
+    if (confirm('Deseja realmente excluir este colaborador?')) {
+
+      this.workshopService
+        .deleteColaborador(id)
+        .subscribe(() => {
+
+          this.carregarColaboradores();
+        });
+    }
+  }
+
+  cancelarEdicao(): void {
+
+    this.novoColaborador = {
+      id: 0,
+      nome: ''
+    };
+
+    this.editando = false;
   }
 }

@@ -1,16 +1,65 @@
 <div *ngIf="workshop$ | async as workshop; else carregando">
+
   <h2>{{ workshop.nome }}</h2>
-  <p><strong>Data:</strong> {{ workshop.dataRealizacao | date:'dd/MM/yyyy' }}</p>
+
+  <p>
+    <strong>Data:</strong>
+    {{ workshop.dataRealizacao | date:'dd/MM/yyyy HH:mm' }}
+  </p>
+
+  <p>
+    <strong>Descrição:</strong>
+    {{ workshop.descricao }}
+  </p>
+
+  <hr>
+
+  <h3>Adicionar Colaborador</h3>
+
+  <select [(ngModel)]="colaboradorSelecionado">
+
+    <option [value]="0">
+      Selecione um colaborador
+    </option>
+
+    <option
+      *ngFor="let c of colaboradores"
+      [value]="c.id"
+    >
+      {{ c.nome }}
+    </option>
+
+  </select>
+
+  <button (click)="adicionarColaborador()">
+    Adicionar
+  </button>
+
+  <hr>
 
   <h3>Colaboradores Inscritos</h3>
+
   <ul>
-    <!-- Percorremos a tabela de ligação que o C# enviou -->
+
     <li *ngFor="let item of workshop.colaboradorWorkshops">
+
       {{ item.colaborador?.nome }}
+
+      <button
+        (click)="removerColaborador(item.colaboradorId)"
+        style="margin-left: 10px;"
+      >
+        Remover
+      </button>
+
     </li>
+
   </ul>
 
-  <button routerLink="/workshops">Voltar</button>
+  <button routerLink="/workshops">
+    Voltar
+  </button>
+
 </div>
 
 <ng-template #carregando>
